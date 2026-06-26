@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { useCharacterContext } from './context/CharacterContext.jsx';
 import Navbar from './components/Navbar.jsx';
 import SearchBar from './components/SearchBar.jsx';
@@ -10,28 +10,25 @@ import './App.css';
 function App() {
   const { state, createCharacter, updateCharacter, deleteCharacter, setEditingCharacter, clearEditingCharacter } = useCharacterContext();
   const { characters, loading, error, editingCharacter } = state;
-  const [filteredCharacters, setFilteredCharacters] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
 
-  useEffect(() => {
+  const filteredCharacters = useMemo(() => {
     if (searchTerm === '') {
-      setFilteredCharacters(characters);
-    } else {
-      const filtered = characters.filter((char) =>
-        char.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        char.alias.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-      setFilteredCharacters(filtered);
+      return characters;
     }
+    return characters.filter((char) =>
+      char.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      char.alias.toLowerCase().includes(searchTerm.toLowerCase())
+    );
   }, [characters, searchTerm]);
 
-  const handleEdit = (character) => {
+  const handleEdit = useCallback((character) => {
     setEditingCharacter(character);
-  };
+  }, [setEditingCharacter]);
 
-  const handleCancelEdit = () => {
+  const handleCancelEdit = useCallback(() => {
     clearEditingCharacter();
-  };
+  }, [clearEditingCharacter]);
 
   return (
     <div className="app">

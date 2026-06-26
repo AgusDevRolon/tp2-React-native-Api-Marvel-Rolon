@@ -56,4 +56,4 @@ function CharacterCard({ character, onEdit, onDelete }) {
   );
 }
 
-export default CharacterCard;
+export default React.memo(CharacterCard);

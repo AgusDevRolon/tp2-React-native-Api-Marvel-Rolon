@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useReducer } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useReducer } from 'react';
 import characterReducer, { initialState } from '../reducers/characterReducer.js';
 
 // Create the global character context.
@@ -17,7 +17,7 @@ export const CharacterProvider = ({ children }) => {
   const API_URL = 'http://localhost:3000/api/personajes';
 
   // Fetch the character list from backend and update state.
-  const fetchCharacters = async () => {
+  const fetchCharacters = useCallback(async () => {
     dispatch({ type: 'FETCH_START' });
     try {
       const response = await fetch(API_URL);
@@ -29,10 +29,10 @@ export const CharacterProvider = ({ children }) => {
     } catch (error) {
       dispatch({ type: 'FETCH_ERROR', payload: error.message });
     }
-  };
+  }, []);
 
   // Create a new character and add it to global state.
-  const createCharacter = async (characterData) => {
+  const createCharacter = useCallback(async (characterData) => {
     try {
       const response = await fetch(API_URL, {
         method: 'POST',
@@ -48,10 +48,10 @@ export const CharacterProvider = ({ children }) => {
       dispatch({ type: 'FETCH_ERROR', payload: error.message });
       throw error;
     }
-  };
+  }, []);
 
   // Update an existing character and update global state.
-  const updateCharacter = async (id, characterData) => {
+  const updateCharacter = useCallback(async (id, characterData) => {
     try {
       const response = await fetch(`${API_URL}/${id}`, {
         method: 'PUT',
@@ -67,10 +67,10 @@ export const CharacterProvider = ({ children }) => {
       dispatch({ type: 'FETCH_ERROR', payload: error.message });
       throw error;
     }
-  };
+  }, []);
 
   // Delete a character from the backend and global state.
-  const deleteCharacter = async (id) => {
+  const deleteCharacter = useCallback(async (id) => {
     try {
       const response = await fetch(`${API_URL}/${id}`, {
         method: 'DELETE',
@@ -83,19 +83,19 @@ export const CharacterProvider = ({ children }) => {
       dispatch({ type: 'FETCH_ERROR', payload: error.message });
       throw error;
     }
-  };
+  }, []);
 
-  const setEditingCharacter = (character) => {
+  const setEditingCharacter = useCallback((character) => {
     dispatch({ type: 'SET_EDITING_CHAR', payload: character });
-  };
+  }, []);
 
-  const clearEditingCharacter = () => {
+  const clearEditingCharacter = useCallback(() => {
     dispatch({ type: 'CLEAR_EDITING_CHAR' });
-  };
+  }, []);
 
   useEffect(() => {
     fetchCharacters();
-  }, []);
+  }, [fetchCharacters]);
 
   return (
     <CharacterContext.Provider
