@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "node backend/index.js"
+    "dev": "node backend/index.js",
+    "init-db": "node backend/src/config/init-db.js"
   },
   "keywords": [],
   "author": "",
@@ -13,7 +14,10 @@
   "dependencies": {
     "axios": "^1.15.0",
     "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "md5": "^2.3.0"
+    "md5": "^2.3.0",
+    "mysql2": "^3.22.3",
+    "sequelize": "^6.37.8"
   }
 }

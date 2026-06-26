@@ -1,60 +1,127 @@
-import personajesData from "../data/personajes.js";
+import { Personaje } from '../models/Personaje.js';
 
-let personajes = personajesData;
-let idActual = 3;
-
-//Get para listar a todos los personajes:
-const getPersonajes = (req, res) => {
-  res.json(personajes);
-};
-
-//Get por id para obtener un personaje por especifico:
-const getPersonajeById = (req, res) => {
-  const personaje = personajes.find(p => p.id == req.params.id);
-
-  if (!personaje) {
-    return res.status(404).json({ error: "No encontrado" });
+const parsePoderes = (poderesStr) => {
+  if (!poderesStr) return null;
+  try {
+    return JSON.parse(poderesStr);
+  } catch (e) {
+    return null;
   }
-
-  res.json(personaje);
 };
 
-//Post para crear un nuevo personaje:
-const crearPersonaje = (req, res) => {
-  const { nombre, alias } = req.body;
+const getPersonajes = async (req, res) => {
+  try {
+    const personajes = await Personaje.findAll({
+      order: [['id', 'ASC']]
+    });
 
-  if (!nombre || !alias) {
-    return res.status(400).json({ error: "Faltan campos obligatorios" });
+    // Convertir poderes manualmente
+    const personajesFormateados = personajes.map(personaje => {
+      const data = personaje.toJSON();
+      data.poderes = parsePoderes(data.poderes);
+      return data;
+    });
+
+    res.json(personajesFormateados);
+  } catch (error) {
+    console.error('Error obteniendo personajes:', error);
+    res.status(500).json({ error: 'Error interno del servidor' });
   }
-
-  const nuevo = {
-    id: idActual++,
-    ...req.body
-  };
-
-  personajes.push(nuevo);
-
-  res.status(201).json(nuevo);
 };
 
-//Put para actualizar personaje:
-const actualizarPersonaje = (req, res) => {
-  const personaje = personajes.find(p => p.id == req.params.id);
+const getPersonajeById = async (req, res) => {
+  try {
+    const personaje = await Personaje.findByPk(req.params.id);
 
-  if (!personaje) {
-    return res.status(404).json({ error: "No encontrado" });
+    if (!personaje) {
+      return res.status(404).json({ error: "Personaje no encontrado" });
+    }
+
+    const data = personaje.toJSON();
+    data.poderes = parsePoderes(data.poderes);
+    res.json(data);
+  } catch (error) {
+    console.error('Error obteniendo personaje:', error);
+    res.status(500).json({ error: 'Error interno del servidor' });
   }
-
-  Object.assign(personaje, req.body);
-
-  res.json(personaje);
 };
 
-//Delete para eliminar personaje:
-const eliminarPersonaje = (req, res) => {
-  personajes = personajes.filter(p => p.id != req.params.id);
+const crearPersonaje = async (req, res) => {
+  try {
+    const { nombre, alias, descripcion, url, universo, poderes } = req.body;
 
-  res.json({ mensaje: "Eliminado" });
+    if (!nombre || !alias) {
+      return res.status(400).json({ error: "Nombre y alias son obligatorios" });
+    }
+
+    if (url && !url.startsWith("http")) {
+      return res.status(400).json({ error: "URL inválida" });
+    }
+
+    const nuevoPersonaje = await Personaje.create({
+      nombre,
+      alias,
+      descripcion: descripcion || null,
+      url: url || null,
+      universo: universo || 'Marvel',
+      poderes: poderes ? JSON.stringify(poderes) : null
+    });
+
+    const data = nuevoPersonaje.toJSON();
+    data.poderes = parsePoderes(data.poderes);
+    res.status(201).json(data);
+  } catch (error) {
+    console.error('Error creando personaje:', error);
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
+const actualizarPersonaje = async (req, res) => {
+  try {
+    const { nombre, alias, descripcion, url, universo, poderes } = req.body;
+
+    const personaje = await Personaje.findByPk(req.params.id);
+
+    if (!personaje) {
+      return res.status(404).json({ error: "Personaje no encontrado" });
+    }
+
+    if (url && !url.startsWith("http")) {
+      return res.status(400).json({ error: "URL inválida" });
+    }
+
+    await personaje.update({
+      nombre,
+      alias,
+      descripcion: descripcion || null,
+      url: url || null,
+      universo: universo || 'Marvel',
+      poderes: poderes ? JSON.stringify(poderes) : null
+    });
+
+    const data = personaje.toJSON();
+    data.poderes = parsePoderes(data.poderes);
+    res.json(data);
+  } catch (error) {
+    console.error('Error actualizando personaje:', error);
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
+const eliminarPersonaje = async (req, res) => {
+  try {
+    const personaje = await Personaje.findByPk(req.params.id);
+
+    if (!personaje) {
+      return res.status(404).json({ error: "Personaje no encontrado" });
+    }
+
+    await personaje.destroy();
+    res.json({ mensaje: "Personaje eliminado correctamente" });
+  } catch (error) {
+    console.error('Error eliminando personaje:', error);
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
 };
 
 export {
